@@ -1,0 +1,769 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Grapple Block: Backrooms Escape</title>
+<meta name="description" content="Grapple Block is a first-person backrooms escape built out of blocks. Fifty rooms, three endings, alone or with friends online. Free open beta on iPhone, iPad and Android.">
+<meta name="theme-color" content="#0a0302">
+<meta property="og:title" content="Grapple Block: Backrooms Escape">
+<meta property="og:description" content="Fifty rooms. Three ways out. You are not alone down here. Open beta now on iPhone and Android.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://lvlonegames.github.io/">
+<meta property="og:image" content="https://lvlonegames.github.io/assets/ui/share.jpg">
+<link rel="canonical" href="https://lvlonegames.github.io/">
+<link rel="icon" href="assets/ui/icon-180.png">
+<link rel="apple-touch-icon" href="assets/ui/icon-180.png">
+<link rel="preload" href="assets/fonts/montserrat-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+@font-face { font-family: "Montserrat"; font-weight: 400; font-display: swap; src: url(assets/fonts/montserrat-latin-400-normal.woff2) format("woff2"); }
+@font-face { font-family: "Montserrat"; font-weight: 500; font-display: swap; src: url(assets/fonts/montserrat-latin-500-normal.woff2) format("woff2"); }
+@font-face { font-family: "Anton"; font-weight: 400; font-display: swap; src: url(assets/fonts/anton-latin-400-normal.woff2) format("woff2"); }
+
+:root {
+  --bar: 56px; /* the site bar on top */
+  /* One hundredth of the widest 16:9 stage that fits the hero (88% of the window's height, less the bar):
+     the menu's own measures (at 1920x1080) divided by 19.2 */
+  --u: min(1vw, calc((88vh - var(--bar)) / 56.25));
+  --bg: #0a0302;
+  --panel: rgba(0, 0, 0, .45);
+  --card: rgba(0, 0, 0, .55);
+  --dim: rgba(255, 255, 255, .45);
+  --text: rgba(255, 255, 255, .8);
+  --amber: #ffcc4d;
+  --red: #c40a00;
+  --gutter: clamp(16px, 5vw, 72px);
+}
+
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; scroll-padding-top: var(--bar); }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: #fff;
+  font: 400 17px/1.65 "Montserrat", system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+img { display: block; max-width: 100%; height: auto; }
+a { color: inherit; text-decoration: none; }
+p { margin: 0 0 1em; }
+:focus-visible { outline: 2px solid var(--amber); outline-offset: 4px; }
+
+/* The menu's lettering: capitals, set wide */
+.menu-type { text-transform: uppercase; letter-spacing: .139em; line-height: 1.2; }
+
+/* ---------- Site bar: plain website navigation, stays on top ---------- */
+.site-bar {
+  position: sticky; top: 0; z-index: 20;
+  display: flex; align-items: center; justify-content: space-between; gap: 20px;
+  height: var(--bar); padding: 0 var(--gutter);
+  background: rgba(10, 3, 2, .92); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
+  border-bottom: 1px solid rgba(255, 255, 255, .12);
+}
+.brand { display: flex; align-items: center; gap: 12px; font-size: 14px; white-space: nowrap; }
+.brand img { width: 30px; height: 30px; border-radius: 7px; }
+.site-nav { display: flex; align-items: center; gap: clamp(14px, 2vw, 28px); margin-left: auto; font-size: 12px; white-space: nowrap; }
+.site-nav a { padding: 8px 0; color: rgba(255, 255, 255, .75); transition: color .15s ease, background-color .15s ease; }
+.site-nav a:hover { color: #fff; }
+.site-nav .cta { padding: 7px 18px; border: 2px solid #fff; color: #fff; }
+.site-nav .cta:hover { background: #fff; color: #000; }
+.nav-toggle { display: none; }
+@media (max-width: 1100px) {
+  .nav-toggle {
+    display: grid; place-items: center; width: 44px; height: 44px; margin-right: -10px; padding: 0;
+    background: none; border: 0; color: #fff; cursor: pointer;
+  }
+  .site-nav {
+    display: none; position: absolute; top: 100%; left: 0; right: 0;
+    flex-direction: column; align-items: stretch; gap: 0;
+    padding: 4px var(--gutter) 18px;
+    background: var(--bg); border-bottom: 1px solid rgba(255, 255, 255, .12);
+    font-size: 13px;
+  }
+  .site-bar.open .site-nav { display: flex; }
+  .site-nav a { padding: 14px 0; border-bottom: 1px solid rgba(255, 255, 255, .08); }
+  .site-nav .cta { margin-top: 16px; padding: 13px 18px; text-align: center; border: 2px solid #fff; }
+  .bar-social { margin-left: auto; }
+}
+
+/* ---------- Brand marks (official glyphs, unchanged: Discord in Blurple, YouTube's red icon with its white play triangle) ---------- */
+.ico { flex: none; display: block; }
+.ico-discord { width: 24px; height: 24px; color: #5865f2; }
+.ico-yt { width: 26px; height: 18px; }
+.bar-social { display: flex; align-items: center; gap: 8px; }
+.bar-social a {
+  display: inline-flex; align-items: center; gap: 9px; height: 38px; padding: 0 14px;
+  border: 1px solid rgba(255, 255, 255, .3); font-size: 12px; color: rgba(255, 255, 255, .85);
+  transition: border-color .15s ease, background-color .15s ease, color .15s ease;
+}
+.bar-social a:hover { border-color: #fff; color: #fff; background: rgba(255, 255, 255, .08); }
+@media (max-width: 1260px) {
+  .bar-social a { width: 42px; padding: 0; justify-content: center; }
+  .bar-social span { display: none; }
+}
+
+/* Buttons with a brand mark (and the white main one), used under the hero, in Play and in the footer */
+.social {
+  display: inline-flex; align-items: center; justify-content: center; gap: 11px;
+  min-height: 48px; padding: 0 22px;
+  border: 2px solid #fff; background: rgba(0, 0, 0, .35); color: #fff; font-size: 13px;
+  transition: background-color .15s ease, color .15s ease;
+}
+.social:hover { background: #fff; color: #000; }
+.social.main { background: #fff; color: #000; }
+.social.main:hover { background: rgba(0, 0, 0, .35); color: #fff; }
+
+/* ---------- Hero: the main menu ---------- */
+.hero {
+  position: relative;
+  /* the bar above and the page below share the first screen: this is a website */
+  height: calc(88vh - var(--bar)); height: calc(88svh - var(--bar));
+  min-height: 380px;
+  overflow: hidden;
+  background: #1a0400 url(assets/ui/menu-background.jpg) center / cover no-repeat;
+}
+.hero::after { /* the room fades into the page, over the floor and the character's shoes, under the buttons */
+  content: ""; position: absolute; inset: auto 0 0 0; height: 30%; z-index: 1;
+  background: linear-gradient(to bottom, rgba(10, 3, 2, 0) 0%, rgba(10, 3, 2, .22) 38%, rgba(10, 3, 2, .62) 70%, rgba(10, 3, 2, .9) 90%, var(--bg) 100%);
+  pointer-events: none;
+}
+.hero a, .hero .plus { transition: transform .15s ease, opacity .15s ease, background-color .15s ease, color .15s ease; }
+
+.name-panel {
+  position: absolute; left: calc(3.1 * var(--u)); top: calc(3.9 * var(--u));
+  min-width: calc(19 * var(--u));
+  padding: calc(1.35 * var(--u)) calc(1.4 * var(--u));
+  background: var(--panel);
+  font-size: calc(1.67 * var(--u));
+  letter-spacing: .06em; text-transform: uppercase; line-height: 1.25;
+}
+.name-panel b { display: block; font-weight: 400; color: var(--amber); }
+
+.title {
+  position: absolute; left: 50%; top: calc(4.4 * var(--u)); transform: translateX(-50%);
+  margin: 0; text-align: center; white-space: nowrap;
+  text-shadow: 0 0 calc(1.6 * var(--u)) rgba(0, 0, 0, .65);
+}
+.title strong {
+  display: block; font-weight: 400;
+  font-size: calc(3.6 * var(--u)); letter-spacing: .3em; margin-right: -.3em;
+  text-transform: uppercase; line-height: 1.1;
+}
+.title span {
+  display: block; margin-top: calc(.9 * var(--u));
+  font-size: calc(1.15 * var(--u)); letter-spacing: .55em; margin-right: -.55em;
+  text-transform: uppercase; color: rgba(255, 255, 255, .7);
+}
+
+/* "Open beta" badge under the title */
+.beta-badge {
+  position: absolute; left: 50%; top: calc(12.1 * var(--u)); transform: translateX(-50%); z-index: 2;
+  display: inline-flex; align-items: center; gap: calc(.85 * var(--u));
+  padding: calc(.75 * var(--u)) calc(1.5 * var(--u));
+  border: calc(.16 * var(--u)) solid var(--amber); background: rgba(0, 0, 0, .6);
+  color: var(--amber); font-size: calc(1.2 * var(--u)); white-space: nowrap;
+}
+.beta-badge i {
+  width: calc(.75 * var(--u)); height: calc(.75 * var(--u)); border-radius: 50%;
+  background: #5ee08a; box-shadow: 0 0 0 0 rgba(94, 224, 138, .7); animation: live 2s ease-out infinite;
+}
+.beta-badge b { font-weight: 400; color: #fff; }
+.hero .beta-badge:hover { transform: translateX(-50%) scale(1.05); background: rgba(0, 0, 0, .8); }
+@keyframes live { 0% { box-shadow: 0 0 0 0 rgba(94, 224, 138, .7); } 70%, 100% { box-shadow: 0 0 0 calc(.9 * var(--u)) rgba(94, 224, 138, 0); } }
+
+.character {
+  position: absolute; left: 50%; bottom: calc(2.6 * var(--u)); transform: translateX(-50%);
+  height: calc(37 * var(--u)); width: auto; max-width: none;
+  z-index: 1; pointer-events: none;
+}
+
+.coinbar {
+  position: absolute; right: calc(3.85 * var(--u)); top: calc(3.35 * var(--u));
+  display: flex; height: calc(3.65 * var(--u)); z-index: 2;
+}
+.coinbar .count {
+  display: grid; place-items: center;
+  min-width: calc(15 * var(--u)); padding: 0 calc(1 * var(--u));
+  background: #000; border: 1px solid rgba(255, 255, 255, .16); border-right: 0;
+  font-size: calc(1.6 * var(--u));
+}
+.coinbar .plus {
+  position: relative; width: calc(3.9 * var(--u));
+  border: calc(.2 * var(--u)) solid #fff;
+}
+.coinbar .plus::before, .coinbar .plus::after {
+  content: ""; position: absolute; left: 50%; top: 50%; background: #fff;
+  width: 52%; height: calc(.32 * var(--u)); transform: translate(-50%, -50%);
+}
+.coinbar .plus::after { transform: translate(-50%, -50%) rotate(90deg); }
+.coinbar:hover .plus { background: #fff; }
+.coinbar:hover .plus::before, .coinbar:hover .plus::after { background: #000; }
+
+.gear-link {
+  position: absolute; left: calc(4.05 * var(--u)); top: calc(12 * var(--u));
+  display: flex; align-items: center; gap: calc(2.1 * var(--u));
+  font-size: calc(1.8 * var(--u)); z-index: 2;
+}
+.gear-link img { width: calc(3.1 * var(--u)); height: calc(3.1 * var(--u)); transition: transform .5s ease; }
+.gear-link:hover img { transform: rotate(90deg); }
+
+.text-link {
+  position: absolute; right: calc(3.85 * var(--u)); top: calc(9.4 * var(--u));
+  font-size: calc(2.6 * var(--u)); letter-spacing: .16em; margin-right: -.16em; z-index: 2;
+  transform-origin: right center;
+}
+
+.abilities {
+  position: absolute; left: calc(4.1 * var(--u)); bottom: calc(5.3 * var(--u));
+  width: calc(15.6 * var(--u)); z-index: 2;
+  transform-origin: left bottom;
+}
+.abilities .label { display: block; text-align: center; font-size: calc(2.1 * var(--u)); margin-bottom: calc(1.6 * var(--u)); }
+.abilities .grid {
+  display: block; aspect-ratio: 1;
+  background: url(assets/ui/perk-grid.png) center / contain no-repeat;
+}
+.abilities .grid img { width: 46%; margin: 2% 0 0 2%; opacity: .7; transition: opacity .15s ease; }
+.abilities:hover .grid img { opacity: 1; }
+
+.btn {
+  display: grid; place-items: center;
+  border: calc(.27 * var(--u)) solid #fff;
+  background: rgba(0, 0, 0, .12);
+}
+.hero .btn { position: absolute; z-index: 2; transform-origin: right center; }
+.btn-shots {
+  right: calc(3.3 * var(--u)); bottom: calc(14.5 * var(--u));
+  width: calc(20.8 * var(--u)); height: calc(5.4 * var(--u));
+  font-size: calc(1.75 * var(--u));
+}
+.btn-play {
+  right: calc(3.2 * var(--u)); bottom: calc(5.2 * var(--u));
+  width: calc(24.5 * var(--u)); height: calc(7 * var(--u));
+  border-width: calc(.32 * var(--u));
+  font-size: calc(2.2 * var(--u));
+}
+.hero a:hover { transform: scale(1.05); }
+.btn:hover { background: #fff; color: #000; }
+
+/* Phones and narrow windows: the same pieces, stacked */
+@media (max-width: 820px), (max-aspect-ratio: 1/1) {
+  :root { --u: 9px; }
+  .hero {
+    height: auto; min-height: calc(88svh - var(--bar));
+    display: flex; flex-direction: column; align-items: stretch; gap: 14px;
+    padding: 16px 16px 28px;
+    background-position: 55% center;
+  }
+  .hero > *, .hero .top-row > *, .hero .actions > *, .hero .hero-links > * { position: static; transform: none; }
+  .hero a:hover { transform: none; }
+  .top-row { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
+  .name-panel { min-width: 0; padding: 10px 12px; font-size: 13px; }
+  .coinbar { height: 38px; }
+  .coinbar .count { min-width: 0; padding: 0 12px; font-size: 13px; }
+  .coinbar .plus { width: 38px; border-width: 2px; }
+  .coinbar .plus::before, .coinbar .plus::after { height: 3px; }
+  .title { margin-top: 10px; white-space: normal; }
+  .title strong { font-size: clamp(26px, 8.4vw, 44px); letter-spacing: .22em; margin-right: -.22em; }
+  .title span { font-size: 11px; margin-top: 10px; letter-spacing: .45em; margin-right: -.45em; }
+  .beta-badge { align-self: center; z-index: 2; gap: 9px; padding: 9px 14px; border-width: 2px; font-size: 11.5px; white-space: normal; text-align: center; }
+  .beta-badge i { width: 8px; height: 8px; }
+  .hero .beta-badge:hover { transform: none; }
+  .character { height: 38svh; min-height: 230px; align-self: center; margin: 4px 0 -6px; }
+  .hero::after { height: 22%; }
+  .actions { display: flex; flex-direction: column-reverse; gap: 12px; z-index: 2; }
+  .btn-play, .btn-shots { width: 100%; }
+  .btn-play { height: 64px; font-size: 22px; border-width: 4px; }
+  .btn-shots { height: 52px; font-size: 15px; border-width: 3px; }
+  .hero-links { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-top: 6px; z-index: 2; }
+  .gear-link, .text-link, .abilities .label { font-size: 13px; letter-spacing: .139em; margin: 0; }
+  .gear-link { gap: 8px; }
+  .gear-link img { width: 20px; height: 20px; }
+  .abilities { width: auto; }
+  .abilities .grid { display: none; }
+}
+
+/* ---------- Scroll cue and the loading screen's tips ---------- */
+.loading {
+  padding: 0 var(--gutter) 10px; text-align: center;
+  background: radial-gradient(ellipse 55% 100% at 50% 0, rgba(150, 12, 0, .16), transparent 70%); /* the red lamp's last light */
+}
+.scroll-cue { display: inline-flex; flex-direction: column; align-items: center; gap: 7px; padding: 6px 18px 20px; font-size: 12px; color: rgba(255, 255, 255, .8); }
+.scroll-cue::after {
+  content: ""; width: 9px; height: 9px; border-right: 2px solid currentColor; border-bottom: 2px solid currentColor;
+  transform: rotate(45deg); animation: nudge 1.8s ease-in-out infinite;
+}
+.scroll-cue:hover { color: #fff; }
+@keyframes nudge { 0%, 100% { translate: 0 0; } 50% { translate: 0 6px; } }
+.loading .tip { min-height: 3.3em; margin: 0; color: var(--dim); font-size: 15px; transition: opacity .4s ease; }
+
+/* The open beta and the community, right under the hero */
+.beta-strip { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 14px 28px; padding: 4px 0 20px; }
+.beta-strip p { margin: 0; font-size: 13px; color: var(--text); }
+.beta-strip p b { margin-right: 12px; font-weight: 500; color: var(--amber); }
+.strip-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
+@media (max-width: 600px) {
+  .beta-strip { padding-top: 0; }
+  .beta-strip p b { display: block; margin: 0 0 2px; }
+  .strip-actions { display: grid; grid-template-columns: 1fr 1fr; width: 100%; }
+  .strip-actions .main { grid-column: 1 / -1; }
+  .strip-actions .social { padding: 0 12px; }
+}
+
+/* ---------- Sections ---------- */
+section { padding: clamp(48px, 8vw, 104px) var(--gutter); }
+.wrap { max-width: 1200px; margin: 0 auto; }
+h2 {
+  margin: 0 0 clamp(24px, 4vw, 44px); padding-bottom: 18px;
+  font-weight: 400; font-size: clamp(22px, 3vw, 34px);
+  text-transform: uppercase; letter-spacing: .2em; line-height: 1.2;
+  border-bottom: 1px solid rgba(255, 255, 255, .15);
+}
+.lede { max-width: 60ch; color: var(--text); }
+.lede p:first-child { color: #fff; font-size: 1.15em; }
+.lede a.inline { color: #fff; border-bottom: 1px solid var(--amber); }
+.lede a.inline:hover { color: var(--amber); }
+
+.about { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: clamp(28px, 5vw, 72px); align-items: start; }
+.stats { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin: 0; }
+.stats div { background: var(--card); padding: 22px 20px 18px; }
+.stats dt { font-size: clamp(34px, 4.4vw, 52px); line-height: 1; font-variant-numeric: tabular-nums; }
+.stats dd { margin: 10px 0 0; font-size: 12px; color: var(--dim); }
+@media (max-width: 820px) { .about { grid-template-columns: 1fr; } }
+
+/* Screenshots */
+.shots { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 270px), 1fr)); gap: 14px; margin: 0; padding: 0; list-style: none; }
+.shots a { position: relative; display: block; overflow: hidden; background: #000; aspect-ratio: 16 / 9; }
+.shots img { width: 100%; height: 100%; object-fit: cover; transition: transform .35s ease, opacity .35s ease; opacity: .92; }
+.shots a:hover img, .shots a:focus-visible img { transform: scale(1.04); opacity: 1; }
+.shots span {
+  position: absolute; left: 0; bottom: 0; padding: 7px 12px 6px;
+  background: rgba(0, 0, 0, .6); font-size: 11px;
+}
+@media (max-width: 600px) {
+  .shots { grid-template-columns: 1fr 1fr; gap: 8px; }
+  .shots span { padding: 5px 8px 4px; font-size: 9px; }
+}
+
+/* The teaser: a picture from this site until it is clicked, then YouTube's player (youtube-nocookie.com) */
+.teaser { max-width: 960px; margin: 0 auto clamp(28px, 4vw, 44px); }
+.teaser-frame { position: relative; aspect-ratio: 16 / 9; overflow: hidden; background: #000; }
+.teaser-frame button { all: unset; position: absolute; inset: 0; display: block; cursor: pointer; }
+.teaser-frame button:focus-visible { outline: 2px solid var(--amber); outline-offset: -4px; }
+.teaser-frame img { width: 100%; height: 100%; object-fit: cover; opacity: .85; transition: opacity .25s ease, transform .35s ease; }
+.teaser-frame button:hover img { opacity: 1; transform: scale(1.02); }
+.teaser-frame .mark { position: absolute; left: 50%; top: 50%; width: 82px; height: 58px; transform: translate(-50%, -50%); filter: drop-shadow(0 4px 14px rgba(0, 0, 0, .6)); }
+.teaser-frame .label { position: absolute; left: 0; bottom: 0; padding: 8px 14px 7px; background: rgba(0, 0, 0, .65); font-size: 11px; }
+.teaser-frame iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+.teaser-note { margin: 10px 0 0; font-size: 13px; color: var(--dim); }
+.teaser-note a { color: #fff; border-bottom: 1px solid rgba(255, 255, 255, .4); }
+.teaser-note a:hover { border-color: #fff; }
+
+dialog.viewer {
+  width: 100vw; height: 100vh; height: 100dvh; max-width: none; max-height: none;
+  margin: 0; padding: 0; border: 0; background: rgba(0, 0, 0, .93); color: #fff;
+}
+dialog.viewer[open] { display: grid; grid-template-rows: 1fr auto; place-items: center; }
+dialog.viewer::backdrop { background: #000; }
+dialog.viewer img { max-width: min(94vw, 1920px); max-height: 82vh; max-height: 82dvh; width: auto; height: auto; }
+dialog.viewer p { margin: 0; padding: 14px 16px 22px; font-size: 13px; color: var(--text); }
+dialog.viewer button {
+  position: absolute; display: grid; place-items: center;
+  width: 48px; height: 48px; padding: 0;
+  background: rgba(0, 0, 0, .5); border: 2px solid #fff; color: #fff;
+  font: 400 24px/1 "Montserrat", sans-serif; cursor: pointer;
+}
+dialog.viewer button:hover { background: #fff; color: #000; }
+.v-close { top: 16px; right: 16px; }
+.v-prev { left: 16px; top: 50%; transform: translateY(-50%); }
+.v-next { right: 16px; top: 50%; transform: translateY(-50%); }
+
+/* Entities */
+.entities { position: relative; padding: 0; min-height: min(86vh, 760px); display: grid; align-items: center; overflow: hidden; background: #140203; }
+.entities > img { position: absolute; top: 0; right: 0; width: 80%; height: 100%; object-fit: cover; object-position: 50% 40%; }
+.entities::before {
+  content: ""; position: absolute; inset: 0; z-index: 1;
+  background: linear-gradient(90deg, var(--bg) 0%, var(--bg) 20%, rgba(10, 3, 2, .75) 40%, rgba(10, 3, 2, 0) 60%),
+              linear-gradient(to bottom, var(--bg) 0%, transparent 16%, transparent 84%, var(--bg) 100%);
+}
+.entities .wrap { position: relative; z-index: 2; width: 100%; padding: clamp(56px, 9vw, 110px) var(--gutter); }
+.entities h2 { border: 0; padding: 0; max-width: 12em; }
+.whispers { margin: 0; padding: 0; list-style: none; max-width: 28em; }
+.whispers li { padding: 13px 0; border-top: 1px solid rgba(255, 255, 255, .13); color: var(--text); }
+.whispers li:last-child { border-bottom: 1px solid rgba(255, 255, 255, .13); }
+.entities .caption { margin: 26px 0 0; font-size: 11px; color: var(--amber); }
+@media (max-width: 820px) {
+  .entities { min-height: 0; }
+  .entities > img { width: 100%; height: 80vw; }
+  .entities::before { background: linear-gradient(to bottom, var(--bg) 0, transparent 9vw, transparent 48vw, var(--bg) 80vw); }
+  .entities .wrap { padding-top: 70vw; }
+}
+
+/* Abilities */
+.perks { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 420px), 1fr)); gap: 14px; margin: 0; padding: 0; list-style: none; }
+.perks li { display: grid; grid-template-columns: 84px 1fr; gap: 18px; align-items: center; background: var(--card); padding: 20px; }
+.perks img { width: 84px; height: 84px; object-fit: contain; opacity: .85; }
+.perks h3 { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 10px; margin: 0 0 6px; font-weight: 400; font-size: 15px; }
+.perks h3 small { font-size: 10px; color: var(--amber); }
+.perks p { margin: 0; font-size: 14.5px; line-height: 1.5; color: var(--text); }
+.note { margin: 22px 0 0; color: var(--dim); font-size: 15px; }
+
+/* Endings */
+.endings { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); gap: 14px; margin: 0; padding: 0; list-style: none; }
+.endings li { background: var(--card); padding: 24px 22px 26px; border-top: 3px solid var(--accent); }
+.endings .num { font-size: 11px; color: var(--accent); }
+.endings .name { margin: 10px 0 12px; font-size: 26px; letter-spacing: .3em; color: rgba(255, 255, 255, .5); }
+.endings p { margin: 0; font-size: 15px; color: var(--dim); }
+
+/* Play the beta */
+.play { position: relative; overflow: hidden; background: #05080a; padding-top: clamp(56px, 7vw, 110px); padding-bottom: clamp(220px, 26vw, 420px); }
+.play > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 100%; opacity: .85; }
+.play::before { content: ""; position: absolute; inset: 0; z-index: 1; background: linear-gradient(to bottom, var(--bg) 0%, rgba(10, 3, 2, .7) 30%, rgba(10, 3, 2, .25) 62%, rgba(10, 3, 2, .1) 84%, var(--bg) 100%); }
+.play .wrap { position: relative; z-index: 2; }
+.play h2 { border: 0; padding: 0; margin-bottom: 18px; text-align: center; }
+.play-lede { max-width: 56ch; margin: 0 auto 34px; text-align: center; color: #fff; text-shadow: 0 0 4px #000, 0 0 14px #000; }
+.platforms { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 360px), 1fr)); gap: 16px; max-width: 1040px; margin: 0 auto; }
+.platform { padding: 26px 26px 20px; background: rgba(10, 3, 2, .86); border-top: 3px solid var(--accent); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
+.platform h3 { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 14px; margin: 0 0 20px; font-weight: 400; font-size: 18px; }
+.platform h3 small { font-size: 11px; color: var(--dim); }
+.steps { margin: 0; padding: 0; list-style: none; counter-reset: step; }
+.steps li { position: relative; counter-increment: step; padding: 0 0 20px 50px; color: var(--text); font-size: 15.5px; line-height: 1.55; }
+.steps li::before {
+  content: counter(step); position: absolute; left: 0; top: -3px;
+  display: grid; place-items: center; width: 32px; height: 32px;
+  border: 2px solid var(--accent); color: #fff; font-size: 14px;
+}
+.steps b { font-weight: 500; color: #fff; }
+.steps .social { display: flex; width: fit-content; margin-top: 12px; min-height: 46px; font-size: 12px; }
+.platform .hint { margin: 0; padding-top: 14px; border-top: 1px solid rgba(255, 255, 255, .1); font-size: 13px; color: var(--dim); }
+.feedback {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px 24px;
+  max-width: 1040px; margin: 16px auto 0; padding: 20px 26px; background: rgba(10, 3, 2, .86);
+}
+.feedback p { margin: 0; color: var(--text); font-size: 15.5px; }
+.feedback p b { font-weight: 500; color: #fff; }
+.feedback a:not(.social) { color: #fff; border-bottom: 1px solid rgba(255, 255, 255, .4); }
+@media (max-width: 600px) {
+  .platform { padding: 22px 18px 16px; }
+  .steps li { padding-left: 46px; }
+  .steps .social { width: 100%; }
+  .feedback { padding: 18px; }
+  .feedback .social { width: 100%; }
+}
+
+/* Footer: the studio card */
+footer { padding: 44px var(--gutter) 52px; text-align: center; color: var(--dim); font-size: 12px; }
+.foot-social { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin: 0 0 30px; }
+.wordmark { display: inline-flex; align-items: center; gap: .18em; margin-bottom: 16px; font: 400 30px/1 "Anton", Impact, sans-serif; color: rgba(255, 255, 255, .75); letter-spacing: .02em; }
+.legal { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 28px; margin-top: 18px; }
+.legal a { padding: 6px 0; color: rgba(255, 255, 255, .7); border-bottom: 1px solid rgba(255, 255, 255, .25); }
+.legal a:hover { color: #fff; border-color: #fff; }
+.wordmark i { display: grid; place-items: center; width: 1.8em; height: 1.8em; border-radius: 50%; background: rgba(255, 255, 255, .75); color: #000; font-style: normal; font-size: .78em; }
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { transition: none !important; animation: none !important; }
+}
+</style>
+</head>
+<body>
+
+<!-- The two brand marks, drawn once (Discord's logo mark; YouTube's icon), used by every button below -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <symbol id="i-discord" viewBox="0 0 24 24"><path fill="currentColor" d="M20.317 4.3698a19.7913 19.7913 0 00-4.8851-1.5152.0741.0741 0 00-.0785.0371c-.211.3753-.4447.8648-.6083 1.2495-1.8447-.2762-3.68-.2762-5.4868 0-.1636-.3933-.4058-.8742-.6177-1.2495a.077.077 0 00-.0785-.037 19.7363 19.7363 0 00-4.8852 1.515.0699.0699 0 00-.0321.0277C.5334 9.0458-.319 13.5799.0992 18.0578a.0824.0824 0 00.0312.0561c2.0528 1.5076 4.0413 2.4228 5.9929 3.0294a.0777.0777 0 00.0842-.0276c.4616-.6304.8731-1.2952 1.226-1.9942a.076.076 0 00-.0416-.1057c-.6528-.2476-1.2743-.5495-1.8722-.8923a.077.077 0 01-.0076-.1277c.1258-.0943.2517-.1923.3718-.2914a.0743.0743 0 01.0776-.0105c3.9278 1.7933 8.18 1.7933 12.0614 0a.0739.0739 0 01.0785.0095c.1202.099.246.1981.3728.2924a.077.077 0 01-.0066.1276 12.2986 12.2986 0 01-1.873.8914.0766.0766 0 00-.0407.1067c.3604.698.7719 1.3628 1.225 1.9932a.076.076 0 00.0842.0286c1.961-.6067 3.9495-1.5219 6.0023-3.0294a.077.077 0 00.0313-.0552c.5004-5.177-.8382-9.6739-3.5485-13.6604a.061.061 0 00-.0312-.0286zM8.02 15.3312c-1.1825 0-2.1569-1.0857-2.1569-2.419 0-1.3332.9555-2.4189 2.157-2.4189 1.2108 0 2.1757 1.0952 2.1568 2.419 0 1.3332-.9555 2.4189-2.1569 2.4189zm7.9748 0c-1.1825 0-2.1569-1.0857-2.1569-2.419 0-1.3332.9554-2.4189 2.1569-2.4189 1.2108 0 2.1757 1.0952 2.1568 2.419 0 1.3332-.946 2.4189-2.1568 2.4189z"/></symbol>
+  <symbol id="i-youtube" viewBox="0 3.3 24 17.4"><path fill="#ff0000" d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814z"/><path fill="#fff" d="M9.545 15.568V8.432L15.818 12z"/></symbol>
+</svg>
+
+<header class="site-bar">
+  <a class="brand menu-type" href="#top"><img src="assets/ui/icon-180.png" width="180" height="180" alt="">Grapple Block</a>
+  <nav class="site-nav menu-type" id="site-nav" aria-label="Site">
+    <a href="#about">About</a>
+    <a href="#screenshots">Screenshots</a>
+    <a href="#entities">Entities</a>
+    <a href="#abilities">Abilities</a>
+    <a href="#endings">Endings</a>
+    <a class="cta" href="#play">Play the beta</a>
+  </nav>
+  <div class="bar-social menu-type">
+    <a href="https://discord.gg/NAdBgvhwrT" rel="noopener" aria-label="Discord"><svg class="ico ico-discord" aria-hidden="true"><use href="#i-discord"/></svg><span>Discord</span></a>
+    <a href="https://www.youtube.com/@LVLONEGames" rel="noopener" aria-label="YouTube"><svg class="ico ico-yt" aria-hidden="true"><use href="#i-youtube"/></svg><span>YouTube</span></a>
+  </div>
+  <button class="nav-toggle" type="button" aria-label="Menu" aria-expanded="false" aria-controls="site-nav">
+    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18"/></svg>
+  </button>
+</header>
+
+<div class="hero" id="top">
+  <div class="top-row">
+    <div class="name-panel">A game by:<b>LVLONEGames</b></div>
+    <a class="coinbar menu-type" href="#endings" aria-label="3 endings">
+      <span class="count">3 endings</span><span class="plus" aria-hidden="true"></span>
+    </a>
+  </div>
+
+  <h1 class="title"><strong>Grapple Block</strong><span>Backrooms Escape</span></h1>
+
+  <a class="beta-badge menu-type" href="#play"><i aria-hidden="true"></i>Open beta &middot; <b>Play free now</b></a>
+
+  <img class="character" src="assets/ui/character.png" width="233" height="770" alt="">
+
+  <div class="actions">
+    <a class="btn btn-shots menu-type" href="#screenshots">Screenshots</a>
+    <a class="btn btn-play menu-type" href="#play">Play</a>
+  </div>
+
+  <nav class="hero-links" aria-label="Menu shortcuts">
+    <a class="gear-link menu-type" href="#about"><img src="assets/ui/gear.png" width="128" height="128" alt="">About</a>
+    <a class="text-link menu-type" href="#entities">Entities</a>
+    <a class="abilities menu-type" href="#abilities">
+      <span class="label">Abilities</span>
+      <span class="grid"><img src="assets/ui/perk-grapple.png" width="512" height="512" alt=""></span>
+    </a>
+  </nav>
+</div>
+
+<div class="loading">
+  <div class="beta-strip">
+    <p class="menu-type"><b>Open beta</b>Free on iPhone, iPad and Android</p>
+    <div class="strip-actions menu-type">
+      <a class="social main" href="#play">How to join</a>
+      <a class="social" href="https://discord.gg/NAdBgvhwrT" rel="noopener"><svg class="ico ico-discord" aria-hidden="true"><use href="#i-discord"/></svg>Discord</a>
+      <a class="social" href="https://www.youtube.com/@LVLONEGames" rel="noopener"><svg class="ico ico-yt" aria-hidden="true"><use href="#i-youtube"/></svg>YouTube</a>
+    </div>
+  </div>
+  <a class="scroll-cue menu-type" href="#about">Scroll</a>
+  <p class="tip" id="tip">There is more than one way out.</p>
+</div>
+
+<main>
+  <section id="about">
+    <div class="wrap">
+      <h2>About</h2>
+      <div class="about">
+        <div class="lede">
+          <p>You wake up in a red room with a checkered floor. The exit sign points somewhere. It is not an exit.</p>
+          <p>Grapple Block is a first-person escape through the backrooms, built out of blocks: pool halls, parking garages, playrooms and places that should not connect but do. Hook yourself across gaps and up onto ledges with the grappling gun, solve what the rooms ask of you, and keep moving. Some of what lives down here only moves when you are not looking.</p>
+          <p>Play alone, or bring friends online. There are three ways out. Finding one is enough. Finding all three takes nerve.</p>
+          <p>The game is in open beta now, free on iPhone, iPad and Android: <a class="inline" href="#play">here is how to join</a>.</p>
+        </div>
+        <dl class="stats menu-type">
+          <div><dt>50+</dt><dd>Rooms</dd></div>
+          <div><dt>3</dt><dd>Endings</dd></div>
+          <div><dt>3</dt><dd>Lives a run</dd></div>
+          <div><dt>10</dt><dd>Abilities</dd></div>
+        </dl>
+      </div>
+    </div>
+  </section>
+
+  <section id="screenshots">
+    <div class="wrap">
+      <h2>Screenshots</h2>
+      <figure class="teaser">
+        <div class="teaser-frame">
+          <button type="button" data-video="bRv6795dRtg" aria-label="Play the teaser (loads the video from YouTube)">
+            <img src="assets/shots/teaser.jpg" width="1280" height="720" loading="lazy" alt="The teaser's first picture: pink and blue slides in a tiled hall">
+            <svg class="mark" aria-hidden="true"><use href="#i-youtube"/></svg>
+            <span class="label menu-type">Teaser</span>
+          </button>
+        </div>
+        <figcaption class="teaser-note">The video comes from YouTube once you press play (nothing is loaded from YouTube before that). Or <a href="https://youtu.be/bRv6795dRtg" rel="noopener">watch it on YouTube</a>.</figcaption>
+      </figure>
+      <ul class="shots menu-type" id="shots">
+        <li><a href="assets/shots/spawn.jpg"><img src="assets/shots/spawn-small.jpg" width="960" height="540" loading="lazy" alt="A red tiled room with a black and white checkered floor"><span>Spawn</span></a></li>
+        <li><a href="assets/shots/childs-room.jpg"><img src="assets/shots/childs-room-small.jpg" width="960" height="540" loading="lazy" alt="Pink, blue and green playground slides in a tiled hall"><span>Child's Room</span></a></li>
+        <li><a href="assets/shots/gas-station.jpg"><img src="assets/shots/gas-station-small.jpg" width="960" height="540" loading="lazy" alt="A lit gas station in fog at night"><span>Gas Station</span></a></li>
+        <li><a href="assets/shots/bathroom.jpg"><img src="assets/shots/bathroom-small.jpg" width="960" height="540" loading="lazy" alt="A long hall glowing bright green"><span>Bathroom</span></a></li>
+        <li><a href="assets/shots/playrooms.jpg"><img src="assets/shots/playrooms-small.jpg" width="960" height="540" loading="lazy" alt="A dance arcade machine in a deep blue room"><span>Playrooms</span></a></li>
+        <li><a href="assets/shots/stairs.jpg"><img src="assets/shots/stairs-small.jpg" width="960" height="540" loading="lazy" alt="Walls of purple laser lines"><span>Stairs</span></a></li>
+        <li><a href="assets/shots/swimming-pool.jpg"><img src="assets/shots/swimming-pool-small.jpg" width="960" height="540" loading="lazy" alt="An empty white pool hall with small wall lights"><span>Swimming Pool</span></a></li>
+        <li><a href="assets/shots/server-room.jpg"><img src="assets/shots/server-room-small.jpg" width="960" height="540" loading="lazy" alt="Server racks with green blinking lights"><span>Server Room</span></a></li>
+      </ul>
+    </div>
+  </section>
+
+  <section id="entities" class="entities">
+    <img src="assets/shots/supervisor.jpg" width="1920" height="1080" loading="lazy" alt="A tall figure in a suit and a white mask standing in the red room">
+    <div class="wrap">
+      <h2>You are not alone</h2>
+      <ul class="whispers">
+        <li>When the knocking stops, be somewhere he can't see.</li>
+        <li>When the music stops, so do you.</li>
+        <li>Not everyone you meet is playing.</li>
+        <li>The duck knows.</li>
+      </ul>
+      <p class="caption menu-type">The Supervisor. Don't look away.</p>
+    </div>
+  </section>
+
+  <section id="abilities">
+    <div class="wrap">
+      <h2>Abilities</h2>
+      <ul class="perks">
+        <!-- Order, prices and needs as in the game (Perks.cs, AbilityInfo.PanelOrder; checked 2026-12-01) -->
+        <li><img src="assets/ui/perk-grapple.png" width="512" height="512" loading="lazy" alt=""><div><h3 class="menu-type">Grappling Gun <small>Yours from the start</small></h3><p>Fire the hook at a wall or ledge and get pulled to it, up onto the top if there's room. Jump to let go.</p></div></li>
+        <li><img src="assets/ui/perk-flare.png" width="512" height="512" loading="lazy" alt=""><div><h3 class="menu-type">Flare <small>Yours from the start</small></h3><p>Red light all round you while it burns. Spirits keep away and the Supervisor can't catch you, but Wretches close by come for it.</p></div></li>
+        <li><img src="assets/ui/perk-spawn.png" width="512" height="512" loading="lazy" alt=""><div><h3 class="menu-type">Spawn Point <small>Yours from the start</small></h3><p>Set your spawn point where you stand: with a life left, you wake up there. Higher levels let a run start deeper in.</p></div></li>
+        <li><img src="assets/ui/perk-beckon.png" width="512" height="512" loading="lazy" alt=""><div><h3 class="menu-type">Beckon <small>100 coins</small></h3><p>Pull another player to where you stand. On your own, it takes you back to your spawn point.</p></div></li>
+        <li><img src="assets/ui/perk-sprint.png" width="512" height="512" loading="lazy" alt=""><div><h3 class="menu-type">Sprint <small>100 gems</small></h3><p>Always on. Run faster, for longer, with every level.</p></div></li>
+        <li><img src="assets/ui/perk-hunter.png" width="512" height="512" loading="lazy" alt=""><div><h3 class="menu-type">Hunter Eyes <small>1,000 coins</small></h3><p>For a few seconds, what you can pick up or use near you shows through walls, cold and blue.</p></div></li>
+        <li><img src="assets/ui/perk-bloodshot.png" width="512" height="512" loading="lazy" alt=""><div><h3 class="menu-type">Bloodshot Eyes <small>1,000 coins</small></h3><p>For a few seconds, whatever hunts you near you shows through walls, hot and red.</p></div></li>
+        <li><img src="assets/ui/perk-tiny.png" width="512" height="512" loading="lazy" alt=""><div><h3 class="menu-type">Tiny Pistol <small>200 gems</small></h3><p>A tiny pistol, once a run. Every level it hits harder and holds more rounds.</p></div></li>
+        <li><img src="assets/ui/perk-staff.png" width="512" height="512" loading="lazy" alt=""><div><h3 class="menu-type">Magic Bunny Staff <small>500 gems</small></h3><p>With it in your hand your jumps carry you faster and further, and holding jump keeps you hopping.</p></div></li>
+        <li><img src="assets/ui/perk-slot.png" width="512" height="512" loading="lazy" alt=""><div><h3 class="menu-type">Extra Slot <small>500 gems</small></h3><p>Always on. More room in your hotbar.</p></div></li>
+      </ul>
+      <p class="note">Every ability goes up to level 10 (the Extra Slot to 2) with what you earn in the game. Some open only once another one is high enough. Staying alive pays. So does every room you have not seen yet.</p>
+    </div>
+  </section>
+
+  <section id="endings">
+    <div class="wrap">
+      <h2>Endings 0/3</h2>
+      <ul class="endings">
+        <li style="--accent:#59e6d9"><div class="num menu-type">Ending 1</div><div class="name">???</div><p>Somewhere, the water stopped flowing.</p></li>
+        <li style="--accent:#ff9e40"><div class="num menu-type">Ending 2</div><div class="name">???</div><p>Something in the garage still has a full tank to fill.</p></li>
+        <li style="--accent:#ff66c7"><div class="num menu-type">Ending 3</div><div class="name">???</div><p>Something pink hums where the escape should be.</p></li>
+      </ul>
+    </div>
+  </section>
+
+  <section id="play" class="play">
+    <img src="assets/shots/level-188.jpg" width="1920" height="1080" loading="lazy" alt="A dark courtyard between tall buildings with a few lit windows and a figure standing in the middle">
+    <div class="wrap">
+      <h2>Play the beta</h2>
+      <p class="play-lede">Grapple Block is in open beta: free to play on iPhone, iPad and Android while it is being finished. Expect a few rough edges, and tell us what you find.</p>
+      <!-- When the game is in the stores, add the App Store / Google Play links here -->
+      <div class="platforms">
+        <article class="platform" style="--accent:#ffffff">
+          <h3 class="menu-type">iPhone &amp; iPad <small>iOS 15 or newer</small></h3>
+          <ol class="steps">
+            <li>Install <b>TestFlight</b>, Apple's free app for beta games, from the App Store.
+              <a class="social menu-type" href="https://apps.apple.com/app/testflight/id899247664" rel="noopener">Get TestFlight</a></li>
+            <li>On the same iPhone or iPad, open the beta link and tap <b>Accept</b>.
+              <a class="social main menu-type" href="https://testflight.apple.com/join/wfmh64pe" rel="noopener">Open the beta link</a></li>
+            <li>Tap <b>Install</b>. The game appears on your home screen, and TestFlight brings every new beta build.</li>
+          </ol>
+          <p class="hint">In TestFlight the game is called &ldquo;Grapple Block: Liminal Escape&rdquo;.</p>
+        </article>
+        <article class="platform" style="--accent:#5ee08a">
+          <h3 class="menu-type">Android <small>Android 8 or newer</small></h3>
+          <ol class="steps">
+            <li>Join the testers' Google group with the Google account you use in the Play Store: tap <b>Join group</b>.
+              <a class="social menu-type" href="https://groups.google.com/g/grapple-block-testers" rel="noopener">Join the group</a></li>
+            <li>Open the testing page with the same account and tap <b>Become a tester</b>.
+              <a class="social main menu-type" href="https://play.google.com/apps/testing/com.lvlonegames.grappleblock" rel="noopener">Become a tester</a></li>
+            <li>Install the game from Google Play. If the Play Store does not show it yet, wait a few minutes and try again.
+              <a class="social menu-type" href="https://play.google.com/store/apps/details?id=com.lvlonegames.grappleblock" rel="noopener">Open in Google Play</a></li>
+          </ol>
+          <p class="hint">Updates come through the Play Store like for any other app.</p>
+        </article>
+      </div>
+      <div class="feedback">
+        <p><b>Found a bug, got stuck, have an idea?</b> Tell us on Discord, or <a href="support.html">write to support</a>.</p>
+        <a class="social menu-type" href="https://discord.gg/NAdBgvhwrT" rel="noopener"><svg class="ico ico-discord" aria-hidden="true"><use href="#i-discord"/></svg>Join the Discord</a>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="foot-social menu-type">
+    <a class="social" href="https://discord.gg/NAdBgvhwrT" rel="noopener"><svg class="ico ico-discord" aria-hidden="true"><use href="#i-discord"/></svg>Discord</a>
+    <a class="social" href="https://www.youtube.com/@LVLONEGames" rel="noopener"><svg class="ico ico-yt" aria-hidden="true"><use href="#i-youtube"/></svg>YouTube</a>
+  </div>
+  <div class="wordmark" role="img" aria-label="Level One Games">LEVEL<i>ONE</i>GAMES</div>
+  <div class="menu-type">&copy; 2026 LVLONEGames</div>
+  <nav class="legal menu-type" aria-label="Legal"><a href="support.html">Support</a><a href="credits.html">Credits</a><a href="privacy.html">Privacy</a><a href="impressum.html">Impressum</a><a href="datenschutz.html">Datenschutz</a></nav>
+</footer>
+
+<dialog class="viewer" id="viewer" aria-label="Screenshot viewer">
+  <img alt="">
+  <p class="menu-type"></p>
+  <button class="v-close" type="button" aria-label="Close">&times;</button>
+  <button class="v-prev" type="button" aria-label="Previous screenshot">&lsaquo;</button>
+  <button class="v-next" type="button" aria-label="Next screenshot">&rsaquo;</button>
+</dialog>
+
+<script>
+// The loading screen's tips, one after the other
+(function () {
+  var tips = [
+    "There is more than one way out.",
+    "Not every wall is a wall.",
+    "Jump to let go of the grappling hook.",
+    "Water from the cooler helps more than you'd think.",
+    "If the humming gets louder, that's normal. Probably.",
+    "A coin only pays out the first time you pick it up.",
+    "Some things down here can't stand a light held on them. Narrow the beam.",
+    "A flare keeps the Spirits off and the Supervisor from catching you, but Wretches close by come for it.",
+    "Voices fade with distance. Stay close to hear each other.",
+    "If a rabbit is looking at you, step aside before it jumps.",
+    "The Wretches of the pool rooms mind nobody. Until the gun cabinet opens: then you have eight seconds."
+  ];
+  var tip = document.getElementById("tip"), index = 0;
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  setInterval(function () {
+    tip.style.opacity = 0;
+    setTimeout(function () {
+      index = (index + 1) % tips.length;
+      tip.textContent = tips[index];
+      tip.style.opacity = 1;
+    }, 400);
+  }, 7000);
+})();
+
+// The site bar's menu on small screens
+(function () {
+  var bar = document.querySelector(".site-bar"), toggle = bar.querySelector(".nav-toggle");
+  function set(open) { bar.classList.toggle("open", open); toggle.setAttribute("aria-expanded", open); }
+  toggle.addEventListener("click", function () { set(!bar.classList.contains("open")); });
+  bar.querySelector(".site-nav").addEventListener("click", function (e) { if (e.target.closest("a")) set(false); });
+  document.addEventListener("keydown", function (e) { if (e.key === "Escape") set(false); });
+})();
+
+// The teaser: YouTube's player is only put in (and only then asked for anything) when the picture is pressed
+(function () {
+  var frame = document.querySelector(".teaser-frame");
+  if (!frame) return;
+  var button = frame.querySelector("button");
+  button.addEventListener("click", function () {
+    var player = document.createElement("iframe");
+    player.src = "https://www.youtube-nocookie.com/embed/" + button.getAttribute("data-video") + "?autoplay=1&rel=0";
+    player.title = "Grapple Block teaser (YouTube)";
+    player.allow = "autoplay; encrypted-media; picture-in-picture; fullscreen";
+    player.allowFullscreen = true;
+    player.referrerPolicy = "strict-origin-when-cross-origin";
+    frame.replaceChild(player, button);
+    player.focus();
+  });
+})();
+
+// Screenshots open large; arrow keys and the side buttons step through them
+(function () {
+  var viewer = document.getElementById("viewer");
+  if (!viewer.showModal) return; // very old browsers: the links simply open the pictures
+  var links = [].slice.call(document.querySelectorAll("#shots a"));
+  var image = viewer.querySelector("img"), caption = viewer.querySelector("p"), current = 0;
+  function show(i) {
+    current = (i + links.length) % links.length;
+    var link = links[current];
+    image.src = link.href;
+    image.alt = link.querySelector("img").alt;
+    caption.textContent = link.querySelector("span").textContent;
+  }
+  links.forEach(function (link, i) {
+    link.addEventListener("click", function (e) { e.preventDefault(); show(i); viewer.showModal(); });
+  });
+  viewer.querySelector(".v-close").addEventListener("click", function () { viewer.close(); });
+  viewer.querySelector(".v-prev").addEventListener("click", function () { show(current - 1); });
+  viewer.querySelector(".v-next").addEventListener("click", function () { show(current + 1); });
+  viewer.addEventListener("click", function (e) { if (e.target === viewer) viewer.close(); });
+  viewer.addEventListener("keydown", function (e) {
+    if (e.key === "ArrowLeft") show(current - 1);
+    if (e.key === "ArrowRight") show(current + 1);
+  });
+  viewer.addEventListener("close", function () { links[current].focus(); });
+})();
+</script>
+</body>
+</html>
