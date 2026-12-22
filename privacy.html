@@ -34,11 +34,11 @@ ul { margin: 0 0 1em; padding-left: 1.2em; }
 <h2>In short</h2>
 <ul>
 <li>Your settings stay on your device. Your coins, gems, abilities, skins, VIP status and play statistics are also kept at Unity under a random player ID, so that they cannot be tampered with and follow you to another device.</li>
-<li>The public leaderboards show your player name, your time played and your number of escapes to all players.</li>
+<li>Public leaderboards show player names, play time, escapes and qualifying best times.</li>
 <li>Guests have a game-generated player ID. You can link an account to use your friends list and progress on another device.</li>
 <li>The game can show ads depending on your version and choices. See “Ads and your choices” below. The Unity engine the game is built with sends Unity anonymous hardware statistics (see "Unity engine statistics").</li>
 <li>Unity provides online play, friends, text chat and voice chat. In version 1.0, your microphone starts off. You can enable it in settings.</li>
-<li>As the game's owner I can see who is playing right now and can watch games without being seen, to help players and keep play fair (see "Who is online" and "Watching games").</li>
+<li>As the game owner, I can see recent activity and handle reports. The live service disables spectator access from the admin page.</li>
 <li>Checkout depends on the store and game version. Even when new purchases are off, the game can check existing purchases.</li>
 </ul>
 
@@ -57,27 +57,23 @@ Postal address: see the <a href="impressum.html">legal notice (Impressum)</a>
 <p>So that changing the device's clock does not pay out daily rewards twice, the game reads the current time from the answer of Unity's sign-in service or of this website (GitHub Pages, see "This website"); only the time is read. The game also checks on your device whether the clock was changed during a run, whether the game runs faster than normal or whether a cheating tool is running. Nothing about other apps on your device is sent anywhere: when a run ends, the game's server code only learns yes or no, whether the run looked tampered with, and may then pay that run less.</p>
 
 <h2>Leaderboards</h2>
-<p>The game has two public leaderboards: time played and number of escapes. When you finish or leave a run, the game's server code adds your time and escapes to them. Every player can see the lists, with your player name (without its four-digit tag), your time played and your escapes. The lists are kept at Unity (Unity Leaderboards). Deleting your account in the game also removes your entries.</p>
+<p>Unity Leaderboards stores your player ID, player name, time played, escapes and qualifying best times for each ending. Other players can see your name and results. Account deletion removes these entries.</p>
 
 <h2>Who is online (owner only)</h2>
 <p>While the game is open, it tells the game's server code about every two minutes that you are playing. This message holds:</p>
 <ul>
 <li>your player ID and player name, the game's version, and whether it runs on a phone or a computer</li>
-<li>whether you are in the menu, in a run on your own or in an online room; for a room also its code, name, difficulty, number of places and players, whether it is private or closed to newcomers, and whether you host it</li>
+<li>whether you are in the menu, a solo run or a room. Room information can include its identifier, name, difficulty, capacity, number of players, privacy, whether it is open and whether you host it. The current game leaves the join code out of this status update.</li>
 <li>a few progress numbers: how many rooms and secret rooms you have found, your coins and gems, and your escapes per ending</li>
 </ul>
-<p>Only I, as the game's owner, can see this, on the game's admin page, to know how many people play, to help in rooms and to follow up reports. There I can also open a player's page with the values kept under their player ID (see "Playing alone"). Each player's latest entry is kept for two days and then deleted. It is not shown to other players.</p>
+<p>Only the game owner can open this admin view to check activity and follow up on reports. The service uses a 14-day window for recent activity, including daily play totals. Game progress is stored separately.</p>
 
-<h2>Watching games (owner only)</h2>
-<p>To help players, check reports and keep play fair, I, as the game's owner, can watch games from the admin page without the players seeing me:</p>
-<ul>
-<li><strong>Online rooms.</strong> I can enter any room, also a private, closed or full one, as an invisible spectator. My game then receives what every player's game in that room receives (player names and IDs, characters, positions, actions, text chat). I do not take part in the voice chat while watching. I can also show myself; then everybody in the room sees me like any other player.</li>
-<li><strong>Runs on your own.</strong> While you play alone, I can ask to watch your run. The request reaches your game with its next "I am here" message. Your game then opens a connection through Unity's relay service (Unity Relay) that only my game can enter, and sends it your character's position and actions and the positions of the creatures in your run, live, until I stop watching, you leave the run, or after 60 minutes at the latest. I cannot change anything in your run.</li>
-</ul>
-<p>Watching is not recorded or stored.</p>
+<h2>Spectator access</h2>
+<p>The live server rejects requests from the admin page to watch an online room or solo run.</p>
 
 <h2>Playing online</h2>
 <p>When the game starts, and when you open an online room or join one, the game uses services from Unity (Unity Software Inc., San Francisco, USA): an anonymous sign-in (Unity Authentication) and the connection between the players (Unity Multiplayer Services). The following is processed:</p>
+<p>Unity can derive an approximate location, such as a country or region, from the IP address for online services, diagnostics and analytics.</p>
 <ul>
 <li>a random player ID, created at the first sign-in and stored on your device</li>
 <li>your IP address and the room code</li>
@@ -95,15 +91,18 @@ Postal address: see the <a href="impressum.html">legal notice (Impressum)</a>
 <p><strong>One e-mail, one account.</strong> So that signing in with Apple on one phone and with Google on another leads to the same account, the game sends the sign-in token to the game's server code. It checks that the token is genuine, made for this game and that the e-mail address in it is confirmed, and then keeps only a scrambled form of the address (a one-way hash), never the address itself, together with the player ID it belongs to. When a token with the same address comes in later, the game offers you that account (for an account with a password, it asks for the password once). An address hidden with Apple's "Hide My Email" is not used for this. The hash is kept privately at Unity (Unity Cloud Save) and is never shown to players.</p>
 <p>Linking an account lets you use your online identity, friends and progress on another device. Settings stay on each device. You can sign out in the game.</p>
 <p>To request deletion, open Options → Game → Account → Delete account. If the option is missing, opens support, or you no longer have the app, use <a href="support.html#delete-account">account deletion support</a>. Guests can also use this link. I may need to verify account ownership. Uninstalling the app leaves online data in place. Purchase and refund records may be retained to resolve disputes and prevent duplicate claims.</p>
+<p>After confirmation, guest deletion is irreversible. Linked accounts can choose immediate deletion or a seven-day delay. To cancel during that delay, sign in to the same account and open Delete account before the deadline. Background cleanup may take several hours.</p>
 
 <h2>Friends list</h2>
-<p>The friends list uses Unity's Friends service. It stores your player ID, your player name with a four-digit tag, your friends and open friend requests, and the players you blocked. While you play, your friends can see that you are online and, if your room has a free place, the room's code so they can join you. Invitations to a room are sent to the friend as a short message through the same service.</p>
+<p>Unity Friends stores player IDs, display names with tags, friends, pending requests and blocks. Friends can see your online status. Current versions leave the join code out of that status. A direct invitation can send the code to your friend.</p>
 
 <h2>Text chat and quick messages</h2>
-<p>Text chat is on unless you switch it off in the options. Typed messages go to the players in the same room and pass through a word filter first. They are not stored permanently. Quick messages from the phrase wheel are sent only as a number.</p>
+<p>Filtered text chat starts on for eligible players who accept the rules. You can turn it off in settings. Messages travel to the other players in your room. Quick phrases use a number. The game does not keep a permanent chat transcript.</p>
 
 <h2>Voice chat</h2>
-<p>In an online room, voice chat is on unless you switch it off in the options. It uses Vivox, a service from Unity, which processes your player name, player ID and IP address. Your own voice is processed only while your microphone is open, and is then sent live to the players in the same room who have voice chat on. Voice chat works by distance: players near your character in the game hear you, players far away do not; for this, Vivox receives your character's position in the room. While you talk, the other players in the room also see a small sign next to your name; this sign travels with your other game data through the online room, not through Vivox. The host can also create a room without voice chat. I do not record or store conversations. When you block a player, Vivox receives that player's ID so that you no longer hear each other.</p>
+<p>Starting with build 23, supported online rooms use Unity Relay for nearby voice. Voice requires a secure DTLS connection. The room host’s device receives and forwards live audio from other players, even when the host is outside hearing range. The connection is encrypted in transit. The host can access the audio. The game uses room membership, player identifiers, listening preferences and in-game positions to route voices and adjust volume. Your device sends which players you can hear to the host. I do not save voice recordings. Other players could record what they hear.</p>
+<p>Voice needs an eligible host with voice enabled. It is unavailable on dedicated servers, local connections and in rooms with voice turned off. Use filtered chat or quick phrases there.</p>
+<p>Earlier beta builds use Unity Vivox, which processes player names, player IDs, IP addresses, in-game positions and voice. Blocking a player may send their ID to Vivox. Unity states that Vivox voice audio is unencrypted. Turn off voice in the older beta if you do not wish to use this service.</p>
 <p>In version 1.0, listening is available by default for eligible profiles. To speak, enable the microphone in settings and grant microphone access on your device. You can listen without granting microphone access. You can turn off voice chat in settings.</p>
 
 <h2>Reporting a player</h2>
@@ -136,7 +135,7 @@ Postal address: see the <a href="impressum.html">legal notice (Impressum)</a>
 <p>The game is not directed at children under 13, and I do not knowingly collect personal data from children. If you believe a child has sent me personal data, write to the address above and I will delete it.</p>
 
 <h2>Legal bases and recipients</h2>
-<p>For players in the European Union, the General Data Protection Regulation (GDPR) applies. The online features, signing in, the friends list, purchases and taking part in the beta are provided at your request (Art. 6(1)(b) GDPR). Using the microphone is voluntary: by allowing microphone access and opening the microphone you give your consent, and you can withdraw it at any time by switching the microphone or voice chat off (Art. 6(1)(a) GDPR). Reports, the fair-play checks, the e-mail hash that keeps one account per address, the leaderboards, the owner's view of who is online, watching games, crash reports and the engine statistics are processed to run the game fairly, safely and without faults for everyone (Art. 6(1)(f) GDPR).</p>
+<p>For players in the European Union, the General Data Protection Regulation (GDPR) applies. The online features, signing in, the friends list, purchases and taking part in the beta are provided at your request (Art. 6(1)(b) GDPR). Using the microphone is voluntary: by allowing microphone access and opening the microphone you give your consent, and you can withdraw it at any time by switching the microphone or voice chat off (Art. 6(1)(a) GDPR). Reports, the fair-play checks, the e-mail hash that keeps one account per address, the leaderboards, the owner's view of who is online, crash reports and the engine statistics are processed to run the game fairly, safely and without faults for everyone (Art. 6(1)(f) GDPR).</p>
 <p>The recipient of the data named above is Unity, as the operator of the online, relay, sign-in, friends, voice, save, server code and leaderboard services and of the engine. If you sign in with Apple or Google, or test the beta through TestFlight or Google Play, that company (Apple Inc. or Google LLC, both USA, in the EU partly their Irish companies) processes this under its own privacy policy. GitHub (see "This website") answers the game's time check. Data may be transferred to the USA in the process. Details are in <a href="https://unity.com/legal/privacy-policy" rel="noopener">Unity's privacy policy</a>. I do not sell personal data and do not share it with anyone else.</p>
 
 <h2>This website</h2>
